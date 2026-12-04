@@ -16,7 +16,7 @@ import type {
 
 /** 設定・登録の失敗はすべてこの接頭辞で投げる。テストがメッセージで検証している。 */
 const fail = (message: string): never => {
-  throw new Error(`drizzle-admin: ${message}`);
+  throw new Error(`auto-drizzle-admin: ${message}`);
 };
 
 function normalizeBasePath(basePath: unknown): string {

@@ -73,7 +73,7 @@ describe("introspectTable (postgres)", () => {
 
   it("rejects a table without a primary key", () => {
     expect(() => introspectTable(noPk, "postgres")).toThrow(
-      'drizzle-admin: table "no_pk" has no primary key',
+      'auto-drizzle-admin: table "no_pk" has no primary key',
     );
   });
 
@@ -83,7 +83,7 @@ describe("introspectTable (postgres)", () => {
 
   it("rejects a sqlite table when the dialect is postgres", () => {
     expect(() => introspectTable(posts as never, "sqlite")).toThrow(
-      'drizzle-admin: table "posts" is not a SQLite table but dialect is "sqlite"',
+      'auto-drizzle-admin: table "posts" is not a SQLite table but dialect is "sqlite"',
     );
   });
 });

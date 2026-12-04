@@ -42,7 +42,7 @@ export function createRepository(cfg: {
 
   const pkColumn = (meta: ModelMeta): Column => {
     const col = getTableColumns(meta.table)[meta.pk.key];
-    if (!col) throw new Error(`drizzle-admin: no primary key column on "${meta.tableName}"`);
+    if (!col) throw new Error(`auto-drizzle-admin: no primary key column on "${meta.tableName}"`);
     return col;
   };
 
@@ -101,7 +101,8 @@ export function createRepository(cfg: {
     async create(meta, data) {
       const rows: DbRow[] = await db.insert(meta.table).values(data).returning();
       const row = rows[0];
-      if (!row) throw new Error(`drizzle-admin: insert into "${meta.tableName}" returned no row`);
+      if (!row)
+        throw new Error(`auto-drizzle-admin: insert into "${meta.tableName}" returned no row`);
       return row;
     },
 

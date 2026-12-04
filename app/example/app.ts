@@ -21,7 +21,7 @@ export async function createExampleAdmin(opts: {
     db,
     dialect: "sqlite",
     basePath: "/admin",
-    siteTitle: "drizzle-admin demo",
+    siteTitle: "auto-drizzle-admin demo",
     secret: opts.secret,
     auth: opts.auth,
   });

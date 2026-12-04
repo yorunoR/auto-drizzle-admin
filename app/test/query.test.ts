@@ -132,7 +132,7 @@ describe("buildOrderBy", () => {
 
   it("throws for a column that does not exist", () => {
     expect(() => buildOrderBy(meta.articles, [{ key: "nope", desc: false }])).toThrow(
-      'drizzle-admin: unknown column "nope" on "articles"',
+      'auto-drizzle-admin: unknown column "nope" on "articles"',
     );
   });
 });

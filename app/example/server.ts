@@ -27,6 +27,6 @@ root.use("*", hostGuard(hostname, port));
 root.route("/", app);
 serve({ fetch: root.fetch, port, hostname }, () => {
   const host = hostname.includes(":") ? `[${hostname}]` : hostname;
-  console.log(`drizzle-admin demo: http://${host}:${port}/admin/`);
+  console.log(`auto-drizzle-admin demo: http://${host}:${port}/admin/`);
   console.log("Log in as admin (password from ADMIN_PASSWORD, default: admin).");
 });

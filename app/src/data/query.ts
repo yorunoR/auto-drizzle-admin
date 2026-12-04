@@ -15,7 +15,7 @@ export function escapeLike(s: string): string {
 // キーは呼び出し側で許可済みなので、無いのはプログラムの誤り。
 function columnOf(meta: ModelMeta, key: string): Column {
   const col = (meta.table as unknown as Record<string, Column | undefined>)[key];
-  if (!col) throw new Error(`drizzle-admin: unknown column "${key}" on "${meta.tableName}"`);
+  if (!col) throw new Error(`auto-drizzle-admin: unknown column "${key}" on "${meta.tableName}"`);
   return col;
 }
 

@@ -113,7 +113,7 @@ export function introspectTable(table: Table, dialect: Dialect): ModelMeta {
   const tableName = getTableName(table);
   if (!adapter.isTable(table)) {
     throw new Error(
-      `drizzle-admin: table "${tableName}" is not a ${adapter.label} table but dialect is "${dialect}"`,
+      `auto-drizzle-admin: table "${tableName}" is not a ${adapter.label} table but dialect is "${dialect}"`,
     );
   }
 
@@ -129,12 +129,12 @@ export function introspectTable(table: Table, dialect: Dialect): ModelMeta {
     if (column.primary) pkColumns.add(column);
   }
   if (pkColumns.size === 0) {
-    throw new Error(`drizzle-admin: table "${tableName}" has no primary key`);
+    throw new Error(`auto-drizzle-admin: table "${tableName}" has no primary key`);
   }
   if (pkColumns.size > 1) {
     const keys = [...pkColumns].map((c) => keyOf(columns, c) ?? c.name).join(", ");
     throw new Error(
-      `drizzle-admin: table "${tableName}" has a composite primary key (${keys}); composite keys are not supported`,
+      `auto-drizzle-admin: table "${tableName}" has a composite primary key (${keys}); composite keys are not supported`,
     );
   }
 
@@ -183,7 +183,8 @@ export function introspectTable(table: Table, dialect: Dialect): ModelMeta {
   });
 
   const pk = fields.find((f) => f.isPrimaryKey);
-  if (pk === undefined) throw new Error(`drizzle-admin: table "${tableName}" has no primary key`);
+  if (pk === undefined)
+    throw new Error(`auto-drizzle-admin: table "${tableName}" has no primary key`);
   return { table, tableName, pk, fields };
 }
 

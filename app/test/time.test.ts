@@ -23,7 +23,7 @@ describe("resolveTimeZone", () => {
 
   it("rejects an unknown zone", () => {
     expect(() => resolveTimeZone("Mars/Olympus")).toThrow(
-      'drizzle-admin: invalid timeZone "Mars/Olympus"',
+      'auto-drizzle-admin: invalid timeZone "Mars/Olympus"',
     );
   });
 });

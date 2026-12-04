@@ -48,7 +48,7 @@ export const flashOpts = (c: AdminContext): FlashOpts => {
 /** 認証必須のハンドラが呼ぶ。ここで null なら middleware の順序が誤り。 */
 export function requireUser(c: AdminContext): AdminUser {
   const user = c.var.user;
-  if (user === null) throw new Error("drizzle-admin: no authenticated user");
+  if (user === null) throw new Error("auto-drizzle-admin: no authenticated user");
   return user;
 }
 

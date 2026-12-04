@@ -139,19 +139,19 @@ describe("introspectTable (sqlite)", () => {
 
   it("rejects a table without a primary key", () => {
     expect(() => introspectTable(noPk, "sqlite")).toThrow(
-      'drizzle-admin: table "no_pk" has no primary key',
+      'auto-drizzle-admin: table "no_pk" has no primary key',
     );
   });
 
   it("rejects a composite primary key", () => {
     expect(() => introspectTable(composite, "sqlite")).toThrow(
-      'drizzle-admin: table "composite" has a composite primary key (a, b); composite keys are not supported',
+      'auto-drizzle-admin: table "composite" has a composite primary key (a, b); composite keys are not supported',
     );
   });
 
   it("rejects a postgres table when the dialect is sqlite", () => {
     expect(() => introspectTable(posts, "postgres")).toThrow(
-      'drizzle-admin: table "posts" is not a PostgreSQL table but dialect is "postgres"',
+      'auto-drizzle-admin: table "posts" is not a PostgreSQL table but dialect is "postgres"',
     );
   });
 });

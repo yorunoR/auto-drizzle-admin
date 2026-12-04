@@ -13,7 +13,7 @@ export function resolveTimeZone(tz?: string): string {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: tz });
   } catch {
-    throw new Error(`drizzle-admin: invalid timeZone "${tz}"`);
+    throw new Error(`auto-drizzle-admin: invalid timeZone "${tz}"`);
   }
   return tz;
 }

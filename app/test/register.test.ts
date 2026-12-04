@@ -40,7 +40,7 @@ describe("register: unknown columns", () => {
   it.each(options)("%s rejects an unknown column", (option, value) => {
     const a = admin();
     expect(() => a.register(users, { [option]: value } as never)).toThrow(
-      `drizzle-admin: users: option "${option}" references unknown column "nope"`,
+      `auto-drizzle-admin: users: option "${option}" references unknown column "nope"`,
     );
   });
 
@@ -56,14 +56,14 @@ describe("register: slugs", () => {
     const a = admin();
     a.register(users);
     expect(() => a.register(sqlitePosts, { slug: "users" })).toThrow(
-      'drizzle-admin: posts: slug "users" is already registered',
+      'auto-drizzle-admin: posts: slug "users" is already registered',
     );
   });
 
   it("rejects the reserved slug _lang with the exact message", () => {
     const a = admin();
     expect(() => a.register(users, { slug: "_lang" })).toThrow(
-      'drizzle-admin: users: slug "_lang" is reserved',
+      'auto-drizzle-admin: users: slug "_lang" is reserved',
     );
   });
 
@@ -75,7 +75,7 @@ describe("register: slugs", () => {
   it("rejects an invalid slug", () => {
     const a = admin();
     expect(() => a.register(users, { slug: "a b" })).toThrow(
-      'drizzle-admin: users: slug "a b" may contain only letters, digits, "_" and "-"',
+      'auto-drizzle-admin: users: slug "a b" may contain only letters, digits, "_" and "-"',
     );
   });
 
@@ -90,7 +90,7 @@ describe("register: slugs", () => {
 describe("register: option checks", () => {
   it("rejects listFilter on a string field and accepts boolean, enum, date and FK", () => {
     expect(() => admin().register(users, { listFilter: ["email"] })).toThrow(
-      'drizzle-admin: users: listFilter "email" must be a boolean, enum, date or foreign key column',
+      'auto-drizzle-admin: users: listFilter "email" must be a boolean, enum, date or foreign key column',
     );
     expect(() =>
       admin().register(users, { listFilter: ["isActive", "role", "createdAt"] }),
@@ -102,7 +102,7 @@ describe("register: option checks", () => {
 
   it("rejects searchFields on a number field and accepts string and enum", () => {
     expect(() => admin().register(users, { searchFields: ["id"] })).toThrow(
-      'drizzle-admin: users: searchFields "id" must be a string or enum column',
+      'auto-drizzle-admin: users: searchFields "id" must be a string or enum column',
     );
     expect(() => admin().register(users, { searchFields: ["email", "role"] })).not.toThrow();
   });
@@ -110,35 +110,37 @@ describe("register: option checks", () => {
   it("rejects fields together with fieldsets", () => {
     expect(() =>
       admin().register(users, { fields: ["email"], fieldsets: [{ fields: ["name"] }] }),
-    ).toThrow('drizzle-admin: users: options "fields" and "fieldsets" cannot both be set');
+    ).toThrow('auto-drizzle-admin: users: options "fields" and "fieldsets" cannot both be set');
   });
 
   it("rejects duplicate, empty and delete_selected action names", () => {
     const action = { name: "a", label: "A", run: async () => {} };
     expect(() => admin().register(users, { actions: [action, { ...action, label: "B" }] })).toThrow(
-      'drizzle-admin: users: duplicate action name "a"',
+      'auto-drizzle-admin: users: duplicate action name "a"',
     );
     expect(() => admin().register(users, { actions: [{ ...action, name: "" }] })).toThrow(
-      "drizzle-admin: users: action name must be a non-empty string",
+      "auto-drizzle-admin: users: action name must be a non-empty string",
     );
     expect(() =>
       admin().register(users, { actions: [{ ...action, name: "delete_selected" }] }),
-    ).toThrow('drizzle-admin: users: action name "delete_selected" is reserved');
+    ).toThrow('auto-drizzle-admin: users: action name "delete_selected" is reserved');
   });
 
   it("accepts listPerPage up to the selection cap", () => {
     expect(() => admin().register(users, { listPerPage: 500 })).not.toThrow();
     expect(() => admin().register(users, { listPerPage: 501 })).toThrow(
-      "drizzle-admin: users: listPerPage must be a positive integer of at most 500",
+      "auto-drizzle-admin: users: listPerPage must be a positive integer of at most 500",
     );
     expect(() => admin().register(users, { listPerPage: 0 })).toThrow(/listPerPage/);
   });
 
   it("propagates the dialect mismatch and no-primary-key errors from introspection", () => {
     expect(() => admin().register(pgUsers)).toThrow(
-      'drizzle-admin: table "users" is not a SQLite table but dialect is "sqlite"',
+      'auto-drizzle-admin: table "users" is not a SQLite table but dialect is "sqlite"',
     );
-    expect(() => admin().register(noPk)).toThrow('drizzle-admin: table "no_pk" has no primary key');
+    expect(() => admin().register(noPk)).toThrow(
+      'auto-drizzle-admin: table "no_pk" has no primary key',
+    );
   });
 
   it("propagates the composite primary key error", () => {
@@ -157,10 +159,10 @@ describe("register: widget overrides", () => {
 
   it("rejects a widget the column does not allow, naming the kind", () => {
     expect(() => admin().register(users, { widgets: { isActive: "select" } })).toThrow(
-      'drizzle-admin: users: widget "select" is not allowed for field "isActive" (kind boolean)',
+      'auto-drizzle-admin: users: widget "select" is not allowed for field "isActive" (kind boolean)',
     );
     expect(() => admin().register(users, { widgets: { email: "date" } })).toThrow(
-      'drizzle-admin: users: widget "date" is not allowed for field "email" (kind string)',
+      'auto-drizzle-admin: users: widget "date" is not allowed for field "email" (kind string)',
     );
   });
 
@@ -176,7 +178,7 @@ describe("finalization", () => {
     const a = admin();
     void a.app;
     expect(() => a.register(users)).toThrow(
-      "drizzle-admin: register() must be called before admin.app / admin.fetch is used",
+      "auto-drizzle-admin: register() must be called before admin.app / admin.fetch is used",
     );
   });
 
@@ -214,7 +216,7 @@ describe("finalization", () => {
     const a = admin();
     a.register(sqlitePosts, { listFilter: ["authorId"] });
     expect(() => a.app).toThrow(
-      'drizzle-admin: posts: listFilter "authorId" needs the referenced table to be registered and referenced by its primary key',
+      'auto-drizzle-admin: posts: listFilter "authorId" needs the referenced table to be registered and referenced by its primary key',
     );
   });
 
@@ -222,7 +224,7 @@ describe("finalization", () => {
     const a = admin();
     a.register(sqlitePosts, { widgets: { authorId: "select" } });
     expect(() => a.app).toThrow(
-      'drizzle-admin: posts: widget "select" for "authorId" needs the referenced table to be registered and referenced by its primary key',
+      'auto-drizzle-admin: posts: widget "select" for "authorId" needs the referenced table to be registered and referenced by its primary key',
     );
   });
 
@@ -314,7 +316,7 @@ describe("ResolvedModel defaults", () => {
 describe("register: password widget restrictions", () => {
   it("rejects the password widget on the primary key", () => {
     expect(() => admin().register(slugged, { widgets: { code: "password" } })).toThrow(
-      'drizzle-admin: slugged: the primary key "code" cannot use the password widget',
+      'auto-drizzle-admin: slugged: the primary key "code" cannot use the password widget',
     );
   });
 
@@ -322,7 +324,7 @@ describe("register: password widget restrictions", () => {
     expect(() =>
       admin().register(users, { widgets: { email: "password" }, searchFields: ["email"] }),
     ).toThrow(
-      'drizzle-admin: users: field "email" uses the password widget and cannot be in searchFields',
+      'auto-drizzle-admin: users: field "email" uses the password widget and cannot be in searchFields',
     );
   });
 
@@ -330,7 +332,7 @@ describe("register: password widget restrictions", () => {
     expect(() =>
       admin().register(users, { widgets: { email: "password" }, ordering: ["email"] }),
     ).toThrow(
-      'drizzle-admin: users: field "email" uses the password widget and cannot be in ordering',
+      'auto-drizzle-admin: users: field "email" uses the password widget and cannot be in ordering',
     );
   });
 

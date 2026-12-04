@@ -103,7 +103,7 @@ export function buildApp(state: AdminState): Hono {
       return errorPage(c, err.status, message, { minimal: true });
     }
     // DB エラーは SQL とパラメータを含みうるので、分類だけをログに出す。
-    console.error("drizzle-admin:", isDbError(err) ? describeForLog(err) : err);
+    console.error("auto-drizzle-admin:", isDbError(err) ? describeForLog(err) : err);
     return errorPage(c, 500, c.var.t.serverError, { minimal: true });
   });
 

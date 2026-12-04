@@ -15,7 +15,7 @@ const resolved = (over: Record<string, unknown> = {}) => resolveConfig(make(over
 const rejects = (over: Record<string, unknown>, option: string) => {
   // オプション名は今のところ識別子だけ。将来変わってもアンカーが効くようにエスケープする。
   const escaped = option.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  expect(() => createAdmin(make(over))).toThrow(new RegExp(`^drizzle-admin: .*${escaped}`));
+  expect(() => createAdmin(make(over))).toThrow(new RegExp(`^auto-drizzle-admin: .*${escaped}`));
 };
 
 describe("createAdmin", () => {
@@ -93,7 +93,7 @@ describe("createAdmin", () => {
     it.each([34560001, 0, 1.5, -1, Number.NaN])("rejects %s", (sessionMaxAgeSec) => {
       expect(() => createAdmin(make({ sessionMaxAgeSec }))).toThrow(
         new Error(
-          "drizzle-admin: sessionMaxAgeSec must be a positive integer of at most 34560000 (400 days)",
+          "auto-drizzle-admin: sessionMaxAgeSec must be a positive integer of at most 34560000 (400 days)",
         ),
       );
     });
