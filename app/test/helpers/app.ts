@@ -9,6 +9,7 @@ export type TestAdmin = {
   jar: Map<string, string>;
   close(): void;
   schema: SetupResult["schema"];
+  db: SetupResult["db"];
 };
 
 /** 1つの admin インスタンスと cookie jar をまとめて扱う。 */
@@ -40,6 +41,7 @@ export function makeAdmin(
   return {
     jar,
     schema: ctx.schema,
+    db: ctx.db,
     async fetch(path, init = {}) {
       const headers = new Headers(init.headers);
       if (jar.size > 0) headers.set("cookie", [...jar].map(([k, v]) => `${k}=${v}`).join("; "));
