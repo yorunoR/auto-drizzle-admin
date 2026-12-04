@@ -27,6 +27,12 @@ export const tags = sqliteTable("tags", {
   name: text().notNull().unique(),
 });
 
+/** 文字列の主キー。password widget の制約テストに使う。 */
+export const slugged = sqliteTable("slugged", {
+  code: text().primaryKey(),
+  value: text(),
+});
+
 /** 主キーなし: 登録時に拒否されるべき。 */
 export const noPk = sqliteTable("no_pk", {
   name: text().notNull(),
