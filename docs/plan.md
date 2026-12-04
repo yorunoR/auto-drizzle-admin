@@ -35,7 +35,7 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
       ↑                        ↑
    forms/ (fields, coerce, validate, widgets, schema)
       ↑
-  data/ (repository, query, errors, db)   auth/ (session, csrf, flash, permissions, ...)
+  data/ (repository, query, errors, db)   request/ (session, csrf, flash, permissions, ...)
       ↑                                            ↑
             introspect/ (drizzle テーブル → FieldMeta メタデータ)
                           ↑
@@ -92,7 +92,7 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - 理解ポイント: dialect ごとの SQL 差 (ILIKE vs LIKE, RETURNING の有無)、
   Drizzle の `sql` テンプレートで安全に条件を組む方法、値を文字列で受けて型に戻す場所。
 
-### Phase 4 — 認証・セキュリティ (`src/auth/`)
+### Phase 4 — リクエスト文脈とセキュリティ (`src/request/`)
 - やること: 署名付きセッションcookie (HMAC-SHA256, Web Crypto)、CSRF (Origin検査 +
   per-session token)、flash cookie、`safeNext` 検証、permissions 評価、locale cookie。
 - 完了条件: 改ざんcookieの拒否、CSRF 不一致 403、オープンリダイレクト拒否のテスト。
@@ -106,10 +106,10 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - 理解ポイント: ミドルウェアの順序がなぜこの順なのか (static が先、session が後 等)、
   Hono の `Variables` と型の伝播。
 
-### Phase 6 — ダッシュボード + レイアウト + CSS
-- やること: `layout.tsx`, `dashboard.tsx`, `icons.tsx`, `admin-css.ts`, 言語切替UI。
-- 完了条件: ダッシュボードが表示され、スナップショット/要素検査が通る。
-- 理解ポイント: Hono JSX の自動エスケープ、インラインスクリプトと CSP ハッシュの関係。
+### Phase 6 — (Phase 5 に統合)
+- レイアウト・辞書・CSS が無いとログイン画面を描けないため、Phase 5 でまとめて実装した。
+  ダッシュボード、`layout.tsx`、`error.tsx`、`login.tsx`、`icons.tsx`、`admin-css.ts`、`messages.ts`
+  はすべて完了済み。
 
 ### Phase 7 — 一覧ページ (`routes/list.ts`, `views/list.tsx`, `views/format.ts`)
 - やること: 検索・フィルタ・ソート・ページング・一括選択・アクション UI・FK ラベル表示。
@@ -129,7 +129,7 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - 完了条件: 権限別の 403、FK 違反時のエラー表示、500件上限のテスト。
 - 理解ポイント: クライアントから来る ID を信頼しない設計。
 
-### Phase 10 — i18n・整形 (`messages.ts`, `auth/locale.ts`)
+### Phase 10 — i18n・整形 (`messages.ts`, `request/locale.ts`)
 - `time.ts` は Phase 3 で完成済み (日付フィルタが依存するため前倒し)。
 - やること: en/ja 辞書、`t` の型、タイムゾーン変換、日付/数値整形。
 - 完了条件: 言語切替のテスト、TZ 境界 (日付フィルタ) のテスト。
