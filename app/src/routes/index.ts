@@ -6,8 +6,10 @@ import { FLASH_COOKIE } from "../request/flash.js";
 import { deriveCookieKey, SESSION_COOKIE } from "../request/session.js";
 import { ADMIN_CSS } from "../static/admin-css.js";
 import type { AdminState } from "../types.js";
+import { actionsHandler } from "./actions.js";
 import { type AdminContext, type AdminEnv, type AdminVars, errorPage } from "./context.js";
 import { dashboardHandler } from "./dashboard.js";
+import { deleteHandler } from "./delete.js";
 import { addHandler, changeHandler } from "./form.js";
 import { langHandler } from "./lang.js";
 import { listHandler } from "./list.js";
@@ -86,8 +88,10 @@ export function buildApp(state: AdminState): Hono {
   }
   app.post("/_lang/", langHandler); // 両モード
   app.get("/:model/", listHandler); // 一覧
+  app.post("/:model/", actionsHandler); // 一括操作
   app.on(["GET", "POST"], "/:model/add/", addHandler); // 追加
   app.on(["GET", "POST"], "/:model/:pk/change/", changeHandler); // 変更
+  app.on(["GET", "POST"], "/:model/:pk/delete/", deleteHandler); // 削除
 
   app.get("/*", catchAll(config.prefix));
   app.all("/*", notFound);
