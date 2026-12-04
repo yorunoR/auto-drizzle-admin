@@ -1,0 +1,204 @@
+# auto-drizzle-admin
+
+Django Admin 風の、サーバー描画 CRUD 管理画面を Drizzle ORM のテーブルに与えるライブラリ。
+Hono + Hono JSX で動き、クライアント側の JS は「すべて選択」の1スクリプトだけ。
+
+このリポジトリは、そのライブラリ本体 (`app/`) と、設計の記録 (`docs/`) をまとめたもの。
+開発は Docker コンテナの中で行う。
+
+## レイアウト
+
+```
+app/        ライブラリ本体 (npm パッケージ auto-drizzle-admin)
+  src/      実装
+  test/     テストとフィクスチャ
+  example/  users / posts / tags のデモ
+docs/       計画とフェーズ記録
+  plan.md       全体計画、なぜその順で作ったか
+  phases/       フェーズごとの「作ったもの / 学んだこと / 決定」
+scripts/    コンテナ用スクリプト (hermes.sh)
+Dockerfile / compose.yaml / Makefile / changelog.config.js
+AGENTS.md   このリポジトリで作業する際の規約
+```
+
+## 何ができるか
+
+- 一覧: 検索・フィルタ・並び替え・ページ送り。状態は全部 URL に載る
+- フォーム: 追加・変更。widget は見た目だけを決め、値の解釈は列の型だけで決まる
+- 削除: 単体・一括。確認ページを挟む
+- 認証: 組み込みログイン(自前の `verifyCredentials`)か、ホスト側の `getUser`
+- 権限: `view` / `add` / `change` / `delete` をモデルごと・利用者ごとに
+- i18n: en / ja。文言はすべて辞書から取り、HTML は自動エスケープ
+
+## 必要環境
+
+```
+Node.js >= 22
+drizzle-orm ^0.45.3
+hono ^4.13.13
+```
+
+## インストール
+
+レジストリには公開していないので、パス・git・tarball のいずれかで入れる。
+
+```sh
+# 同じワークスペース (package.json の name と一致させる)
+pnpm add auto-drizzle-admin drizzle-orm hono
+
+# git から (パッケージは app/ にあるので #path: で指す)
+pnpm add "github:<owner>/<repo>#path:/app" drizzle-orm hono
+
+# tarball から
+cd app && pnpm pack
+cd ../使う側 && pnpm add ../app/auto-drizzle-admin-0.0.0.tgz drizzle-orm hono
+```
+
+git から入れる場合、`prepare` スクリプトが `dist/` をビルドするので、リポジトリに `dist/` を
+コミットする必要はない。
+
+## 使い方
+
+```ts
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { Hono } from "hono";
+import { createAdmin } from "auto-drizzle-admin";
+import { authors, posts } from "./schema.js";
+
+const db = drizzle(new Database("app.sqlite"));
+
+const admin = createAdmin({
+  db,
+  dialect: "sqlite",                 // "sqlite" | "postgres"
+  basePath: "/admin",
+  secret: process.env.ADMIN_SECRET!, // 32文字以上。セッションと flash の署名鍵
+  auth: {
+    verifyCredentials: async (username, password) => {
+      const user = await findUser(username, password); // 自分の実装
+      return user ? { id: user.id, name: user.name } : null;
+    },
+  },
+});
+
+admin.register(authors, {
+  listDisplay: ["id", "name", "email"],
+  searchFields: ["name", "email"],
+  ordering: ["-id"],
+  toString: (row) => row.name,
+});
+
+admin.register(posts, {
+  listDisplay: ["id", "title", "authorId"],
+  listFilter: ["authorId"],
+  listPerPage: 20,
+});
+
+const app = new Hono();
+app.route("/admin", admin.app);   // 初回アクセスで登録内容が確定する
+export default app;
+```
+
+`admin.register` は `admin.app` / `admin.fetch` を最初に読む前に呼ぶこと。読んだ後に呼ぶと
+`auto-drizzle-admin: register() must be called before admin.app / admin.fetch is used` で落ちる。
+
+## 設定 (`createAdmin`)
+
+| キー | 既定 | 説明 |
+| --- | --- | --- |
+| `db` | — | Drizzle の DB インスタンス。フックやアクションにそのまま渡る |
+| `dialect` | — | `"sqlite"` か `"postgres"` |
+| `basePath` | — | `/` で始まる。`"/"` は `""` に正規化される |
+| `secret` | — | 32文字以上。cookie ごと・`basePath` ごとに鍵を導出する |
+| `auth` | — | `verifyCredentials`(組み込み) か `getUser`(external) のどちらか |
+| `siteTitle` | `Site administration` | ヘッダーと `<title>` |
+| `timeZone` | 実行環境 | IANA 名。日時の表示・解釈と日付フィルタの「今日」に使う |
+| `sessionMaxAgeSec` | `28800` | 上限 `34560000` (400日) |
+| `publicOrigin` | `null` | プロキシ配下でブラウザから見える origin。`Secure` の判定にも使う |
+
+## モデルの登録 (`admin.register`)
+
+| キー | 説明 |
+| --- | --- |
+| `slug` / `label` | URL と画面の名前。既定はテーブル名 |
+| `listDisplay` | 一覧に出す列 (登録順) |
+| `listDisplayLinks` | 一覧で変更ページへのリンクにする列 |
+| `searchFields` | 検索対象。空なら検索欄を出さない |
+| `listFilter` | 一覧の絞り込み。boolean / enum / date / FK の列だけ |
+| `ordering` | 既定の並び順。`"-key"` で降順、複数指定は配列 |
+| `listPerPage` | 1ページの行数。1〜500、既定 `50` |
+| `fields` / `exclude` / `fieldsets` | フォームに出す列と、そのまとめ方 (`fields` と `fieldsets` は併用不可) |
+| `readonlyFields` | 表示専用にする列 |
+| `widgets` | 列ごとの widget 上書き。許可された widget だけ |
+| `formatters` / `toString` | 一覧セルの整形 / 行のラベル |
+| `validate` | `(data, ctx) => errors`。編集可能なキーはフィールド、それ以外はフォームのエラーへ |
+| `hooks` | `beforeSave` / `afterSave` / `beforeDelete` |
+| `permissions` | `view` / `add` / `change` / `delete` |
+| `actions` | 一括操作用の `{ name, label, confirm?, run }` |
+
+## ルート
+
+```
+GET  ${basePath}/                     ダッシュボード
+GET  ${basePath}/:model/              一覧 (?q= &f_<key>= &o= &p=)
+POST ${basePath}/:model/              一括操作 (action / _selected / _confirm)
+GET  ${basePath}/:model/add/          追加フォーム
+POST ${basePath}/:model/add/          追加
+GET  ${basePath}/:model/:pk/change/   変更フォーム
+POST ${basePath}/:model/:pk/change/   変更
+GET  ${basePath}/:model/:pk/delete/   削除確認
+POST ${basePath}/:model/:pk/delete/   削除
+GET|POST ${basePath}/login/           ログイン (組み込みのみ)
+POST ${basePath}/logout/              ログアウト (組み込みのみ)
+POST ${basePath}/_lang/               言語切替
+GET  ${basePath}/static/admin.css     スタイル
+```
+
+## セキュリティ
+
+- フォーム POST は Origin / `Sec-Fetch-Site` と、セッションごとの CSRF トークンを検査する
+- cookie は `HttpOnly` + `SameSite=Lax`。`publicOrigin` が https のときだけ `Secure`
+- 編集不可の列とリクエスト本文の未知のキーは読まない (mass assignment 対策)
+- password widget の値は一覧・フォーム・エラー再描画のどこにも出さない
+- DB エラーは分類 (unique / foreignKey / notNull / other) だけを表示し、SQL と束縛値は出さない
+- 応答には `Content-Security-Policy` / `X-Frame-Options: DENY` / `Referrer-Policy: same-origin` /
+  `X-Content-Type-Options: nosniff` / `Cache-Control: no-store` を付ける
+
+## クイックスタート
+
+```sh
+cd app
+pnpm install
+pnpm example      # http://127.0.0.1:3000/admin/  admin / admin
+```
+
+`pnpm example` は users / posts / tags を in-memory SQLite に seed したデモ。
+`HOST` / `PORT` / `ADMIN_PASSWORD` / `ADMIN_SECRET` で設定できる。
+
+## 開発コマンド
+
+`app/` で実行する。
+
+```sh
+pnpm test        # vitest
+pnpm typecheck   # tsc --noEmit
+pnpm lint        # biome
+pnpm build       # dist/ を作り直す
+pnpm format      # biome check --write
+```
+
+## コンテナ
+
+```sh
+make up      # docker compose up
+make b       # コンテナで bash
+make oc      # コンテナで opencode
+make ha      # コンテナで Hermes Agent (初回はネットワークと数分かかる)
+make stop / make down / make build
+```
+
+## ドキュメント
+
+- `docs/plan.md` — 全体計画と、なぜその順で作ったか
+- `docs/phases/NN-*.md` — フェーズごとの記録
+- `AGENTS.md` — 変更者向けの規約 (層・契約・テスト)
