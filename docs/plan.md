@@ -1,11 +1,11 @@
-# drizzle-admin 再実装プロジェクト — 全体計画
+# 管理画面ライブラリ 再実装プロジェクト — 全体計画
 
 ## 1. 目的と制約
 
-- 参照実装 `drizzle-admin/` (v0.1.0, 約4,660行 / テスト約12,200行) と**同等の機能**を持つ
-  Django Admin 風 CRUD 管理画面ライブラリを、自分の手で作り直す。
-- **`drizzle-admin/` は読み取り専用**。編集・インストール・整形の一切を行わない。
-  実行して挙動を確かめたい場合は scratch にコピーして使う。
+- 参照実装 (v0.1.0, 約4,660行 / テスト約12,200行) と**同等の機能**を持つ Django Admin 風
+  CRUD 管理画面ライブラリを、自分の手で作り直す。
+- 参照ツリーは**読み取り専用**として扱い、編集・インストール・整形を一切しなかった。
+  実行して挙動を確かめるときは scratch にコピーして使った。ツリーは 2026-12-05 に削除済み。
 - 目的は「動くもの」ではなく「完全に理解した状態」。**理解できないまま次の修正へ進まない**。
   1ステップごとに「説明 → 納得 → 実装 → 実行して確認 → 記録」を回す。
 
@@ -35,7 +35,7 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
       ↑                        ↑
    forms/ (fields, coerce, validate, widgets, schema)
       ↑
-  data/ (repository, query, errors, db)   auth/ (session, csrf, flash, permissions, ...)
+  data/ (repository, query, errors, db)   request/ (session, csrf, flash, permissions, ...)
       ↑                                            ↑
             introspect/ (drizzle テーブル → FieldMeta メタデータ)
                           ↑
@@ -92,7 +92,7 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - 理解ポイント: dialect ごとの SQL 差 (ILIKE vs LIKE, RETURNING の有無)、
   Drizzle の `sql` テンプレートで安全に条件を組む方法、値を文字列で受けて型に戻す場所。
 
-### Phase 4 — 認証・セキュリティ (`src/auth/`)
+### Phase 4 — リクエスト文脈とセキュリティ (`src/request/`)
 - やること: 署名付きセッションcookie (HMAC-SHA256, Web Crypto)、CSRF (Origin検査 +
   per-session token)、flash cookie、`safeNext` 検証、permissions 評価、locale cookie。
 - 完了条件: 改ざんcookieの拒否、CSRF 不一致 403、オープンリダイレクト拒否のテスト。
@@ -106,17 +106,17 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - 理解ポイント: ミドルウェアの順序がなぜこの順なのか (static が先、session が後 等)、
   Hono の `Variables` と型の伝播。
 
-### Phase 6 — ダッシュボード + レイアウト + CSS
-- やること: `layout.tsx`, `dashboard.tsx`, `icons.tsx`, `admin-css.ts`, 言語切替UI。
-- 完了条件: ダッシュボードが表示され、スナップショット/要素検査が通る。
-- 理解ポイント: Hono JSX の自動エスケープ、インラインスクリプトと CSP ハッシュの関係。
+### Phase 6 — (Phase 5 に統合)
+- レイアウト・辞書・CSS が無いとログイン画面を描けないため、Phase 5 でまとめて実装した。
+  ダッシュボード、`layout.tsx`、`error.tsx`、`login.tsx`、`icons.tsx`、`admin-css.ts`、`messages.ts`
+  はすべて完了済み。
 
-### Phase 7 — 一覧ページ (`routes/list.ts`, `views/list.tsx`, `views/format.ts`)
+### Phase 7 — 一覧ページ (`routes/list.ts`, `views/list.tsx`, `views/format.ts`) — 完了
 - やること: 検索・フィルタ・ソート・ページング・一括選択・アクション UI・FK ラベル表示。
 - 完了条件: クエリパラメータの組み合わせテスト (ページリセット規則含む)。
 - 理解ポイント: 状態をURLに持つ設計、`o`/`f_*` の解釈、`listDisplay` と formatter の優先順位。
 
-### Phase 8 — 追加/変更フォーム (`forms/*`, `routes/form.ts`, `views/form.tsx`)
+### Phase 8 — 追加/変更フォーム (`forms/*`, `routes/form.ts`, `views/form.tsx`) — 完了
 - やること: fields/fieldsets の組み立て、widget 決定、入力値の coerce と検証、
   validate/hooks の呼び出し順、save&continue / save&add another。
 - 完了条件: 型ごとの coerce 表 (空文字, boolean, number, date, json, enum) のテスト、
@@ -124,21 +124,24 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - 理解ポイント: 「widget は見た目だけ、解釈は列の型だけで決まる」という分離。
   なぜ password widget が特殊なのか。
 
-### Phase 9 — 削除 + カスタムアクション (`routes/delete.ts`, `routes/actions.ts`)
+### Phase 9 — 削除 + カスタムアクション (`routes/delete.ts`, `routes/actions.ts`) — 完了
 - やること: 削除確認ページ、一括削除、確認付きカスタムアクション、`_selected` の扱い。
 - 完了条件: 権限別の 403、FK 違反時のエラー表示、500件上限のテスト。
 - 理解ポイント: クライアントから来る ID を信頼しない設計。
 
-### Phase 10 — i18n・時刻・整形 (`messages.ts`, `time.ts`, `auth/locale.ts`)
+### Phase 10 — i18n・整形 (`messages.ts`, `request/locale.ts`) — 完了
+- `time.ts` は Phase 3 で完成済み (日付フィルタが依存するため前倒し)。
 - やること: en/ja 辞書、`t` の型、タイムゾーン変換、日付/数値整形。
 - 完了条件: 言語切替のテスト、TZ 境界 (日付フィルタ) のテスト。
 - 理解ポイント: 翻訳しない文字列 (ラベル等) の線引き、`Intl` の使い方。
+- 実際: `messages.ts` と `request/locale.ts` は Phase 4/5 で完成、整形は Phase 7 の
+  `views/format.ts`。 `test/locale|format.test.ts` が切替と TZ 境界を固定している。
 
-### Phase 11 — サンプルアプリ + 総合検証
+### Phase 11 — サンプルアプリ + 総合検証 — 完了
 - やること: `example/` (users/posts/tags, seed)、README のクイックスタートが実際に動くこと、
   参照実装との画面比較。
 - 完了条件: ブラウザで一連の CRUD ができる。参照実装と並べて差分を確認。
-- 以後 (希望があれば): OIDC サンプル、packaging/smoke テスト、CI。
+- 以後 (希望があれば): OIDC サンプル。packaging/smoke テストと CI は Phase 12 で完了
 
 ## 4. 進め方のルール
 
@@ -149,15 +152,15 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
    - 作ったもの / 学んだこと / 迷った点と決定 / 参照実装との違い / 次に進む条件
 5. 分からない点が残ったら**次へ進まない**。質問リストに積んで解消してから進む。
 
-## 5. 参照実装のドキュメントについて
+## 5. 参考資料
 
-`drizzle-admin/docs/orchestraude/` に設計書・決定記録・テスト戦略が約1.5MB ある。
-全部は読まない。各フェーズで必要な1〜2ファイルだけ読む (例: Phase 4 なら
-`03-design/interfaces/auth.md`)。設計意図の一次資料として使う。
+外部の設計資料はリポジトリに取り込まない。必要なときに自分の言葉で要約し、
+`docs/phases/NN-*.md` に「なぜそう決めたか」として残す。外部の文書をそのまま複製しないのは、
+後から読む人が「どこまでが自分の理解か」を見失うため。
 
 ## 6. 決定事項 (2026-12-04)
 
-- プロジェクトのディレクトリ: **`/ai/app`** (`/ai/drizzle-admin` は参照専用)
-- テスト方針: **併用** — 自作テストを基本に、参照実装のテストを「仕様」として段階的に読む/流用する
+- プロジェクトのディレクトリ: **`/ai/app`** (参照ツリーは別ディレクトリに置き、削除済み)
+- テスト方針: **自作テストを基本**。仕様は docs の記録と自分の言葉の説明に置き、外部のテストは複製しない
 - 到達範囲: まず `src/` を完成させ、次に `example/` まで。OIDC・packaging・CI はその後
 - Phase 0 (足場) は完了済み
