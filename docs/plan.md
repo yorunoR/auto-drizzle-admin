@@ -124,7 +124,7 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - 理解ポイント: 「widget は見た目だけ、解釈は列の型だけで決まる」という分離。
   なぜ password widget が特殊なのか。
 
-### Phase 9 — 削除 + カスタムアクション (`routes/delete.ts`, `routes/actions.ts`)
+### Phase 9 — 削除 + カスタムアクション (`routes/delete.ts`, `routes/actions.ts`) — 完了
 - やること: 削除確認ページ、一括削除、確認付きカスタムアクション、`_selected` の扱い。
 - 完了条件: 権限別の 403、FK 違反時のエラー表示、500件上限のテスト。
 - 理解ポイント: クライアントから来る ID を信頼しない設計。
