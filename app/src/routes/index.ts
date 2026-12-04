@@ -9,6 +9,7 @@ import type { AdminState } from "../types.js";
 import { type AdminContext, type AdminEnv, type AdminVars, errorPage } from "./context.js";
 import { dashboardHandler } from "./dashboard.js";
 import { langHandler } from "./lang.js";
+import { listHandler } from "./list.js";
 import { loginHandler, logoutHandler } from "./login.js";
 import {
   authGuard,
@@ -83,7 +84,7 @@ export function buildApp(state: AdminState): Hono {
     app.post("/logout/", logoutHandler);
   }
   app.post("/_lang/", langHandler); // 両モード
-  // モデルのルート (/:model/ など) は Phase 7 以降で追加する。
+  app.get("/:model/", listHandler); // 一覧 (Phase 7)。add / :pk / delete は Phase 8-9。
 
   app.get("/*", catchAll(config.prefix));
   app.all("/*", notFound);
