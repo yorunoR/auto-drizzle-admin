@@ -116,7 +116,7 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - 完了条件: クエリパラメータの組み合わせテスト (ページリセット規則含む)。
 - 理解ポイント: 状態をURLに持つ設計、`o`/`f_*` の解釈、`listDisplay` と formatter の優先順位。
 
-### Phase 8 — 追加/変更フォーム (`forms/*`, `routes/form.ts`, `views/form.tsx`)
+### Phase 8 — 追加/変更フォーム (`forms/*`, `routes/form.ts`, `views/form.tsx`) — 完了
 - やること: fields/fieldsets の組み立て、widget 決定、入力値の coerce と検証、
   validate/hooks の呼び出し順、save&continue / save&add another。
 - 完了条件: 型ごとの coerce 表 (空文字, boolean, number, date, json, enum) のテスト、
