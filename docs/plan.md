@@ -129,7 +129,8 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - 完了条件: 権限別の 403、FK 違反時のエラー表示、500件上限のテスト。
 - 理解ポイント: クライアントから来る ID を信頼しない設計。
 
-### Phase 10 — i18n・時刻・整形 (`messages.ts`, `time.ts`, `auth/locale.ts`)
+### Phase 10 — i18n・整形 (`messages.ts`, `auth/locale.ts`)
+- `time.ts` は Phase 3 で完成済み (日付フィルタが依存するため前倒し)。
 - やること: en/ja 辞書、`t` の型、タイムゾーン変換、日付/数値整形。
 - 完了条件: 言語切替のテスト、TZ 境界 (日付フィルタ) のテスト。
 - 理解ポイント: 翻訳しない文字列 (ラベル等) の線引き、`Intl` の使い方。
