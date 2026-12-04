@@ -111,7 +111,7 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
   ダッシュボード、`layout.tsx`、`error.tsx`、`login.tsx`、`icons.tsx`、`admin-css.ts`、`messages.ts`
   はすべて完了済み。
 
-### Phase 7 — 一覧ページ (`routes/list.ts`, `views/list.tsx`, `views/format.ts`)
+### Phase 7 — 一覧ページ (`routes/list.ts`, `views/list.tsx`, `views/format.ts`) — 完了
 - やること: 検索・フィルタ・ソート・ページング・一括選択・アクション UI・FK ラベル表示。
 - 完了条件: クエリパラメータの組み合わせテスト (ページリセット規則含む)。
 - 理解ポイント: 状態をURLに持つ設計、`o`/`f_*` の解釈、`listDisplay` と formatter の優先順位。
