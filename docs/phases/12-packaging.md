@@ -1,0 +1,104 @@
+# Phase 12 — packaging・smoke・CI
+
+日付: 2026-12-05 / 状態: 完了 / 計画上の「以後 (希望があれば)」のうち、OIDC 以外
+
+## 目的
+
+`src/` とテストが通るだけでは「配れる」ことにならない。`pnpm pack` した成果物を**別ディレクトリの
+利用者**が入れて動かせること、そしてその状態を CI が毎回作れることを確かめる。
+
+## 成果物
+
+- `app/package.json` — `"prepare": "pnpm build"` を追加、`"files"` から README を除去
+- `app/src/index.ts` — `VERSION` を公開
+- `app/test/version.test.ts` — `VERSION` が `package.json` の `version` と一致することを固定
+- `app/.gitignore` — `*.tgz` を追加
+- `.github/workflows/ci.yml` — Node 22 / 24、typecheck → lint → test → build
+- `README.md` — インストール3経路 (ワークスペース / git / tarball)
+
+## なぜ `prepare` か
+
+git から入れると `dist/` はリポジトリに無い (`app/.gitignore` が `dist` を除外)。pnpm は git 依存を
+入れるとき devDependencies を入れて `prepare` を実行するので、そこで `pnpm build` を走らせれば
+`dist/` が生成される。**`dist/` をコミットしなくて済む**のがこの形の利点。
+
+`npm publish` する場合は `prepack` でも同じことができるが、公開しないと決めたので `prepare` だけ。
+
+## レジストリを使わない場合の3経路
+
+```
+ワークスペース   "auto-drizzle-admin": "workspace:*"   name の一致が条件
+git              github:<owner>/<repo>#path:/app       prepare が dist を作る
+tarball          pnpm pack → pnpm add <tgz>            dist 同梱
+```
+
+`pnpm add @scope/name` が通るのはレジストリに公開済みのときだけ。こちらは `name` が
+スコープ無し・`private: true` なので、その経路は無い。
+
+## smoke (実測)
+
+`pnpm pack` した tarball を、`app/` の外の空ディレクトリに入れて動かした。
+
+```
+consumer/
+  package.json   {"type":"module"}
+  pnpm add /ai/app/auto-drizzle-admin-0.0.0.tgz drizzle-orm@0.45.3 hono@4.13.13 better-sqlite3@13.0.3
+  node smoke.mjs
+```
+
+結果:
+
+```
+VERSION: 0.0.0
+login page: 200 Log in | Site administration
+login POST: 303 /admin/
+list: 200 | rows: bob,alice
+```
+
+**`dist/` だけで動いた。** ソースの `src/` は tarball にも入るが、`exports` は `./dist/index.js` を
+指すので、利用者が読むのはビルド成果物だけ。
+
+## 途中で見つかった不備
+
+`VERSION` が公開 API から消えていた。Phase 1 では `src/index.ts` にあったが、Phase 4 で
+再エクスポートに書き換えたときに落ちていた。smoke が `VERSION` を import して落ちて発覚。
+`package.json` の `version` と二重管理になるので、一致を検査するテストを足した。
+
+## CI
+
+```
+matrix        node 22 / 24 (engines は >=22)
+working dir   app
+順序          install → typecheck → lint → test → build
+install       --frozen-lockfile。prepare が走るので dist もここでできる
+cache         app/pnpm-lock.yaml
+```
+
+`pnpm/action-setup` は 12.26.0 を固定。`allowBuilds` は `app/pnpm-workspace.yaml` にあるので、
+CI でも better-sqlite3 / esbuild のビルドが承認済みの状態で install できる。
+
+## 参照実装との差分
+
+- 参照実装は `prepack` (公開前提) を持っていた。こちらは公開しないので `prepare` にした
+- `files` は `["dist", "src"]`。README はリポジトリ直下に置いたので、パッケージには含めない
+- OIDC サンプルは未移植のまま (必要になったら別フェーズ)
+
+## 動作確認
+
+```
+pnpm test      → 24 files / 362 tests passed
+pnpm typecheck → OK
+pnpm lint      → 86 files, no fixes
+pnpm build     → BUILD OK
+pnpm pack      → 236 entries (dist + src)
+smoke (外部)   → login 200 / POST 303 / list 200
+```
+
+## 次のフェーズへ進む条件
+
+- 362 テスト / typecheck / lint / build / pack / smoke が通る
+- 「レジストリ無しで、どう配るか」の3経路を説明できる
+
+## 未解決の疑問
+
+- なし

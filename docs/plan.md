@@ -141,7 +141,7 @@ views/ (JSX)          routes/ (Hono handlers)        static/ (CSS, JS)
 - やること: `example/` (users/posts/tags, seed)、README のクイックスタートが実際に動くこと、
   参照実装との画面比較。
 - 完了条件: ブラウザで一連の CRUD ができる。参照実装と並べて差分を確認。
-- 以後 (希望があれば): OIDC サンプル、packaging/smoke テスト、CI。
+- 以後 (希望があれば): OIDC サンプル。packaging/smoke テストと CI は Phase 12 で完了
 
 ## 4. 進め方のルール
 
