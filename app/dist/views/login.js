@@ -1,0 +1,7 @@
+import { jsx as _jsx, jsxs as _jsxs } from "hono/jsx/jsx-runtime";
+import { Layout } from "./layout.js";
+export function LoginPage(props) {
+    const { t, prefix, csrfToken, next, username, error } = props;
+    return (_jsxs(Layout, { ...props, children: [_jsx("h1", { children: props.title }), _jsxs("form", { id: "login-form", method: "post", action: `${prefix}/login/`, children: [_jsx("input", { type: "hidden", name: "_csrf", value: csrfToken }), _jsx("input", { type: "hidden", name: "next", value: next }), error === undefined ? null : _jsx("p", { class: "errornote", children: error }), _jsxs("div", { class: "form-row", children: [_jsx("label", { for: "id_username", children: t.username }), _jsx("input", { type: "text", id: "id_username", name: "username", value: username, autocomplete: "username", required: true })] }), _jsxs("div", { class: "form-row", children: [_jsx("label", { for: "id_password", children: t.password }), _jsx("input", { type: "password", id: "id_password", name: "password", autocomplete: "current-password", required: true })] }), _jsx("div", { class: "submit-row", children: _jsx("button", { type: "submit", children: t.login }) })] })] }));
+}
+//# sourceMappingURL=login.js.map
