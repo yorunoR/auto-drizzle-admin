@@ -43,7 +43,7 @@ export function ConfirmActionPage(props: PageChrome & ConfirmActionPageProps) {
             <Icon name={isDelete ? "trash" : "check"} />
             {t.confirmYes}
           </button>
-          <a href={`${listHref}${backQuery}`}>
+          <a class="button" href={`${listHref}${backQuery}`}>
             <Icon name="x" />
             {t.cancel}
           </a>

@@ -20,7 +20,7 @@ export function DeletePage(props: PageChrome & DeletePageProps) {
             <Icon name="trash" />
             {t.confirmYes}
           </button>
-          <a href={props.cancelHref}>
+          <a class="button" href={props.cancelHref}>
             <Icon name="x" />
             {t.cancel}
           </a>
