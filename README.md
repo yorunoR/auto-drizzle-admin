@@ -40,22 +40,25 @@ hono ^4.13.13
 
 ## インストール
 
-レジストリには公開していないので、パス・git・tarball のいずれかで入れる。
+レジストリには公開していない。`dist/` も git に入れていないので、**Release の tarball** で入れる。
 
 ```sh
-# 同じワークスペース (package.json の name と一致させる)
-pnpm add auto-drizzle-admin drizzle-orm hono
-
-# git から (パッケージは app/ にあるので #path: で指す)
-pnpm add "github:<owner>/<repo>#path:/app" drizzle-orm hono
-
-# tarball から
-cd app && pnpm pack
-cd ../使う側 && pnpm add ../app/auto-drizzle-admin-0.0.0.tgz drizzle-orm hono
+pnpm add "https://github.com/yorunoR/auto-drizzle-admin/releases/download/v0.0.0/auto-drizzle-admin-0.0.0.tgz" \
+  drizzle-orm hono
 ```
 
-git から入れる場合、`prepare` スクリプトが `dist/` をビルドするので、リポジトリに `dist/` を
-コミットする必要はない。
+`v*` タグを push すると CI が `pnpm pack` して tarball を Release に添付する。`prepack` が
+`dist/` をビルドしてから詰めるので、リポジトリにもコミットにもビルド成果物は要らない。
+
+git から直接入れることもできるが、pnpm 12 は依存のビルドを既定で実行しない。
+
+```sh
+pnpm add "github:yorunoR/auto-drizzle-admin#path:/app" drizzle-orm hono
+# → ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED。利用者側の pnpm-workspace.yaml に
+#    allowBuilds の key (commit ハッシュ込み) を足すか、`pnpm approve-builds` が要る
+```
+
+`drizzle-orm` と `hono` は peerDependencies なので、上のように一緒に入れる。
 
 ## 使い方
 
