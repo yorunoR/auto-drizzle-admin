@@ -241,6 +241,7 @@ export async function listHandler(c: AdminContext): Promise<Response> {
   return renderPage(c, 200, (flash) =>
     jsx(ListPage, {
       ...pageChrome(c, model.label, [{ label: model.label }], flash),
+      wide: true,
       model: { slug: model.slug, label: model.label },
       columns,
       rows: tableRows,

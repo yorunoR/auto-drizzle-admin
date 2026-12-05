@@ -20,6 +20,8 @@ export interface PageChrome {
   flash: FlashMessage[];
   /** 先頭は常に Home -> `${prefix}/`。 */
   breadcrumbs: { label: string; href?: string }[];
+  /** 一覧のように横幅を使いたいページで true。`#content` の max-width を外す。 */
+  wide?: boolean;
 }
 
 export function Layout(props: PageChrome & { children?: Child }) {
@@ -115,7 +117,9 @@ export function Layout(props: PageChrome & { children?: Child }) {
             ))}
           </ul>
         ) : null}
-        <main id="content">{props.children}</main>
+        <main id="content" class={props.wide ? "wide" : undefined}>
+          {props.children}
+        </main>
       </body>
     </html>
   );
