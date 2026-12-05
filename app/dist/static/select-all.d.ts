@@ -1,3 +1,0 @@
-export declare const SELECT_ALL_SCRIPT = "const t = document.getElementById(`action-toggle`); if (t) { t.hidden = false; t.addEventListener(`change`, function () { for (const c of document.querySelectorAll(`input[name=_selected]`)) { c.checked = t.checked } }) }";
-export declare const SELECT_ALL_SCRIPT_SHA256 = "v/peDHOfIZWrfvqqPHbyzhkt2GMZ+0UvE0ARRSfmSAU=";
-//# sourceMappingURL=select-all.d.ts.map
