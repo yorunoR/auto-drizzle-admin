@@ -27,8 +27,10 @@ pnpm build       # dist/ を作り直す (rm -rf dist && tsc -p tsconfig.build.j
 pnpm example     # デモを起動 (PORT / HOST / ADMIN_PASSWORD / ADMIN_SECRET)
 ```
 
-変更を終える前に **test → typecheck → lint → build の4つ**を通す。`dist/` は生成物なので
-手で編集しない。`lint` が整形差分だけで落ちたら `pnpm format` を流してから再実行する。
+変更を終える前に **test → typecheck → lint → build の4つ**を通す。`dist/` は生成物だが
+**コミットする**(git から `pnpm add` した利用者がビルド無しで使えるようにするため)。手で編集せず、
+`pnpm build` の出力をそのまま `src/` と同じコミットに含める。CI が「build 後に dist へ差分が出たら
+失敗」でずれを止める。`lint` が整形差分だけで落ちたら `pnpm format` を流してから再実行する。
 
 ## 層と依存の向き
 
