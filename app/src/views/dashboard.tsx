@@ -25,7 +25,7 @@ export function DashboardPage(
                 <td>
                   <a class="changelink" href={`${prefix}/${m.slug}/`}>
                     <Icon name="pencil" />
-                    {t.change}
+                    {t.openList}
                   </a>
                 </td>
               </tr>
