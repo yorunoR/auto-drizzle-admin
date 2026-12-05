@@ -1,5 +1,7 @@
 # auto-drizzle-admin
 
+[日本語](README.md) | [English](README.en.md)
+
 Django Admin 風の、サーバー描画 CRUD 管理画面を Drizzle ORM のテーブルに与えるライブラリ。
 Hono + Hono JSX で動き、クライアント側の JS は「すべて選択」の1スクリプトだけ。
 
@@ -43,7 +45,7 @@ hono ^4.13.13
 レジストリには公開していない。`dist/` も git に入れていないので、**Release の tarball** で入れる。
 
 ```sh
-pnpm add "https://github.com/yorunoR/auto-drizzle-admin/releases/download/v0.0.0/auto-drizzle-admin-0.0.0.tgz" \
+pnpm add "https://github.com/yorunoR/auto-drizzle-admin/releases/download/v0.1.0/auto-drizzle-admin-0.1.0.tgz" \
   drizzle-orm hono
 ```
 
