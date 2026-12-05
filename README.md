@@ -54,8 +54,8 @@ cd app && pnpm pack
 cd ../使う側 && pnpm add ../app/auto-drizzle-admin-0.0.0.tgz drizzle-orm hono
 ```
 
-git から入れる場合、`prepare` スクリプトが `dist/` をビルドするので、リポジトリに `dist/` を
-コミットする必要はない。
+`dist/` はリポジトリにコミットしてあるので、git から入れてもビルドは走らない。依存のビルド承認
+(`allowBuilds`) も不要。`dist/` は `src/` と一緒に更新すること (CI がずれを検出して落とす)。
 
 ## 使い方
 
