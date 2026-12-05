@@ -93,6 +93,22 @@ CI                 build 後に `git diff --exit-code -- dist` と untracked 検
 これで利用者は設定ゼロで `pnpm add "github:<owner>/<repo>#path:/app"` が通る。
 `dist/` が `src/` とずれる危険は CI が受け持つ。
 
+## 決定 (2026-12-05 再改訂)
+
+`dist/` のコミットは一般的でない (真実が2つになる / diff が読めない / ビルドし忘れが配られる)。
+そこで **Release の tarball** に移した。
+
+```
+app/.gitignore     dist を再び除外
+app/package.json   "prepack": "pnpm build" (pack / publish 時だけビルド。git install には影響しない)
+CI                 v* タグで pnpm pack → softprops/action-gh-release が tarball を添付
+使う側             pnpm add <Release の tarball URL> drizzle-orm hono
+```
+
+`dist/` は git にも npm にも入らず、tarball の中だけにある。git からの直接 install は
+`prepare` が無いので dist が作られず動かない。動かすなら利用者の承認 (`allowBuilds`) が要るので、
+README では Release tarball を主経路、git install を次点として書いた。
+
 ## 参照実装との差分
 
 - 参照実装は `prepack` (公開前提) を持っていた。こちらは公開しないので `prepare` にした
